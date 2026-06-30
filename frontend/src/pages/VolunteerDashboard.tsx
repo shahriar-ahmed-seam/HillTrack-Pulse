@@ -7,7 +7,7 @@ import {
   Clock, CheckCircle2, AlertTriangle, Database,
   BadgeCheck, Shield, FileText, Hash, Trophy, Medal, Crown, Brain, Phone
 } from 'lucide-react'
-import axios from 'axios'
+import { api } from '../lib/api'
 import OCRScanner from '../components/OCRScanner'
 import MedicalAssistant from './MedicalAssistant'
 import EmergencyContacts from './EmergencyContacts'
@@ -175,7 +175,7 @@ const VolunteerDashboard = () => {
           volunteerId: volunteerName,
           timestamp: newEntry.timestamp
         }
-        await axios.post('http://localhost:8000/api/sync', [recordToSync])
+        await api.sync([recordToSync])
         showToast('✅ Data Submitted Successfully!', 'success')
       } catch (error) {
         showToast('❌ Failed to submit. Try offline mode.', 'error')
@@ -237,7 +237,7 @@ const VolunteerDashboard = () => {
       }))
 
       // Call backend sync endpoint
-      const response = await axios.post('http://localhost:8000/api/sync', recordsToSync)
+      const response = { data: await api.sync(recordsToSync) }
       
       clearInterval(progressInterval)
       setSyncProgress(100)

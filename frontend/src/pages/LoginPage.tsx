@@ -39,17 +39,20 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex">
-      {/* Left Side - Background Image with Overlay */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-emerald-600 to-emerald-800">
-        {/* Overlay Pattern */}
-        <div className="absolute inset-0 bg-black bg-opacity-30" 
-             style={{
-               backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-             }}>
-        </div>
-        
-        {/* Content Overlay */}
-        <div className="relative z-10 flex flex-col justify-center items-center text-white px-12 w-full">
+      {/* Left Side - Cinematic Hero (Unsplash 4K, slow zoom) */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-emerald-900">
+        {/* Background image with cinematic slow zoom */}
+        <div
+          className="absolute inset-0 bg-cover bg-center animate-hero-zoom"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=2400&q=80')",
+          }}
+        ></div>
+        {/* Brand gradient + readability overlays */}
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/85 via-emerald-800/70 to-teal-900/85"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10"></div>
+        <div className="relative z-10 flex flex-col justify-center items-center text-white px-12 w-full animate-fade-up">
           <div className="max-w-md text-center">
             {/* Logo and Title */}
             <div className="mb-8">
@@ -58,10 +61,10 @@ const LoginPage = () => {
                   <Activity className="w-16 h-16 text-white" />
                 </div>
               </div>
-              <h1 className="text-5xl font-bold mb-4">HillTrack Pulse</h1>
+              <h1 className="text-5xl font-bold mb-4 drop-shadow-lg">HillTrack Pulse</h1>
               <div className="h-1 w-24 bg-emerald-300 mx-auto mb-6"></div>
-              <p className="text-xl text-emerald-100">
-                Healthcare Monitoring System
+              <p className="text-xl text-emerald-50 drop-shadow">
+                AI Healthcare Surveillance for the Hill Tracts
               </p>
             </div>
 

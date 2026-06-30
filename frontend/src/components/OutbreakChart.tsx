@@ -1,6 +1,7 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { FileText, Download } from 'lucide-react'
 import { useState } from 'react'
+import { api } from '../lib/api'
 
 // Generate dummy data for the last 7 days
 const data = [
@@ -19,11 +20,11 @@ const OutbreakChart = () => {
   const handleGenerateReport = async () => {
     setIsGenerating(true)
     try {
-      const response = await fetch('http://localhost:8000/api/generate-report')
-      if (!response.ok) throw new Error('Failed to generate report')
-      
-      // Download the PDF
-      const blob = await response.blob()
+      const blob = await api.generateReport()
+      if (!blob) {
+        alert('PDF reports require a live backend. Set VITE_API_URL and connect the HillTrack API to enable downloads.')
+        return
+      }
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -34,7 +35,7 @@ const OutbreakChart = () => {
       document.body.removeChild(a)
     } catch (error) {
       console.error('Error generating report:', error)
-      alert('Failed to generate report. Please ensure backend is running.')
+      alert('Failed to generate report. Please ensure the backend is running.')
     } finally {
       setIsGenerating(false)
     }

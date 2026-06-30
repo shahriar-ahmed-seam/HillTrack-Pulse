@@ -122,7 +122,8 @@ const PulsingMarker = ({ patient, missionStatus }: { patient: Patient; missionSt
   }
 
   // Use custom biohazard icon for critical idle clusters, otherwise use circle markers
-  const useCustomIcon = isCluster && missionStatus === 'idle'
+  // (cast avoids TS narrowing missionStatus to 'idle' inside the block below)
+  const useCustomIcon = isCluster && (missionStatus as string) === 'idle'
 
   if (useCustomIcon) {
     return (

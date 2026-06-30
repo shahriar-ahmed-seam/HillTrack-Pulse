@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Activity, Clock, MapPin, User, AlertCircle } from 'lucide-react'
-import axios from 'axios'
+import { api } from '../lib/api'
 
 interface Report {
   patient_name: string
@@ -18,7 +18,7 @@ const LiveFeed = () => {
 
   const fetchReports = async () => {
     try {
-      const response = await axios.get('http://localhost:8000/api/recent-reports')
+      const response = { data: await api.recentReports() }
       setReports(response.data.reports)
       setLastUpdate(new Date())
       setIsLoading(false)

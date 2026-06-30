@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Brain, Send, User, Loader2, AlertCircle, Sparkles, TrendingUp, Activity } from 'lucide-react'
-import axios from 'axios'
+import { api } from '../lib/api'
 
 interface PatientData {
   id: number
@@ -67,10 +67,10 @@ const MedicalAssistant = () => {
     setIsLoading(true)
 
     try {
-      const response = await axios.post('http://localhost:8000/api/gemini-chat', {
+      const response = { data: await api.chat({
         user_query: inputMessage,
         patient_data: activePatient
-      })
+      }) }
 
       const aiMessage: ChatMessage = {
         role: 'assistant',

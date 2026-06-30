@@ -1,0 +1,30 @@
+# Render Blueprint — one-click deploy for the HillTrack Pulse backend.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Deploy: push to GitHub, then in Render → New → Blueprint → select this repo.
+# Set GEMINI_API_KEY in the Render dashboard (marked sync:false below).
+services:
+  - type: web
+    name: hilltrack-pulse-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: ENVIRONMENT
+        value: production
+      # AI runs on Gemini in the cloud (Ollama is for local development).
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      # Restrict CORS to your Vercel domain in production, e.g.
+      # https://hilltrack-pulse.vercel.app
+      - key: CORS_ORIGINS
+        sync: false

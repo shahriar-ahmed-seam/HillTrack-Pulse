@@ -6,12 +6,19 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '')
-      }
-    }
-  }
+  },
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // Split heavy libraries into their own chunks for faster initial load.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          maps: ['leaflet', 'react-leaflet'],
+          charts: ['recharts', 'reactflow'],
+          ocr: ['tesseract.js'],
+        },
+      },
+    },
+  },
 })

@@ -12,8 +12,6 @@ import {
   Package,
   MapPin,
   RefreshCw,
-  Terminal,
-  Radio,
   TrendingUp,
   TrendingDown,
   Clock
@@ -22,7 +20,21 @@ import HillMap from '../components/HillMap'
 import LogisticsGraph from '../components/LogisticsGraph'
 import LiveFeed from '../components/LiveFeed'
 import OutbreakChart from '../components/OutbreakChart'
-import axios from 'axios'
+import { api } from '../lib/api'
+
+// Patient shape used across the dashboard (includes AI cluster annotation)
+interface DashboardPatient {
+  id: number | string
+  name: string
+  latitude: number
+  longitude: number
+  disease_type: string
+  severity?: string
+  age: number
+  date: string
+  status: string
+  cluster_id?: number
+}
 
 // Initial sample patient data
 const initialPatients = [
@@ -105,15 +117,13 @@ const AdminDashboard = () => {
   const navigate = useNavigate()
   
   // State
-  const [patients, setPatients] = useState(initialPatients)
+  const [patients, setPatients] = useState<DashboardPatient[]>(initialPatients)
   const [backendStatus, setBackendStatus] = useState<string>('Checking...')
   const [isConnected, setIsConnected] = useState(false)
   const [activeTab, setActiveTab] = useState<'map' | 'logistics' | 'trends'>('map')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [aiResult, setAiResult] = useState<any>(null)
-  const [activeVolunteers] = useState(12)
-  const [pendingSyncs] = useState(5)
-  const [criticalAlerts, setCriticalAlerts] = useState(0)
+  const [, setCriticalAlerts] = useState(0)
   const [activeClusters, setActiveClusters] = useState(0)
   const [teamsDeployed, setTeamsDeployed] = useState(0)
   
@@ -136,7 +146,7 @@ const AdminDashboard = () => {
   const [alertContent, setAlertContent] = useState({ title: '', message: '', type: 'info' as 'success' | 'error' | 'info' })
   
   // SMS Gateway & System Logs
-  const [systemLogs, setSystemLogs] = useState<{time: string, message: string, type: 'info' | 'success' | 'warning'}[]>([
+  const [, setSystemLogs] = useState<{time: string, message: string, type: 'info' | 'success' | 'warning'}[]>([
     { time: new Date().toLocaleTimeString(), message: 'System initialized. GSM Gateway online.', type: 'info' },
     { time: new Date().toLocaleTimeString(), message: 'Connected to Grameenphone API (Backup: Robi, Banglalink)', type: 'info' }
   ])
@@ -145,8 +155,8 @@ const AdminDashboard = () => {
     // Fetch status from backend
     const fetchStatus = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/')
-        setBackendStatus(response.data.status)
+        const response = await api.status()
+        setBackendStatus(response.status)
         setIsConnected(true)
       } catch (error) {
         setBackendStatus('Backend Offline')
@@ -158,7 +168,7 @@ const AdminDashboard = () => {
     // Fetch patient data from backend periodically
     const fetchPatientData = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/data')
+        const response = { data: await api.getPatients() }
         if (response.data.patients && response.data.patients.length > 0) {
           // Transform backend format to frontend format
           // Reset cluster data if AI hasn't been run yet
@@ -296,8 +306,7 @@ const AdminDashboard = () => {
     setIsAnalyzing(true)
     try {
       // Call the backend AI analysis endpoint
-      const response = await axios.post('http://localhost:8000/api/analyze')
-      const result = response.data
+      const result = await api.analyze()
       
       setAiResult(result)
       
@@ -375,7 +384,7 @@ const AdminDashboard = () => {
     const availableTeams = MEDICAL_TEAMS.filter(team => team.status === "Available")
     
     if (availableTeams.length === 0) {
-      return MEDICAL_TEAMS[0] // Fallback to first team if none available
+      return { team: MEDICAL_TEAMS[0], distance: '0.0' } // Fallback if none available
     }
     
     // Calculate distance for each team and find the closest
